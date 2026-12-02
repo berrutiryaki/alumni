@@ -670,6 +670,70 @@ h1, h2, h3, h4, p { margin: 0; }
     border-color: var(--color-deep-verdant);
     box-shadow: 0 0 0 3px var(--color-sprout-wash);
 }
+
+/* ---------- OAuth Social Buttons ---------- */
+.oauth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 18px;
+    color: var(--color-lichen-sage);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.oauth-divider::before,
+.oauth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-soft-mist);
+}
+.oauth-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.btn-oauth {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 28px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s, filter 0.15s;
+}
+.btn-oauth:hover {
+    transform: translateY(-1px);
+}
+.btn-oauth-github {
+    background: var(--color-forest-depths);
+    color: var(--color-pure-white);
+    border: 1px solid var(--color-forest-depths);
+}
+.btn-oauth-github:hover {
+    background: var(--color-moss-shadow);
+    border-color: var(--color-moss-shadow);
+}
+.btn-oauth-google {
+    background: var(--color-pure-white);
+    color: var(--color-onyx-olive);
+    border: 1px solid var(--color-onyx-olive);
+}
+.btn-oauth-google:hover {
+    background: var(--color-sprout-wash);
+    border-color: var(--color-deep-verdant);
+}
+@media (max-width: 540px) {
+    .oauth-stack { grid-template-columns: 1fr; }
+}
 .breadcrumb-bar {
     display: inline-flex;
     align-items: center;

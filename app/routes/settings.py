@@ -9,6 +9,8 @@ Routes:
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from app.controllers.user_controller import UserController
 from app.middleware.auth_middleware import get_current_user, login_required
+from app.models.user import User
+from app.services.mail_service import get_mail_service
 
 settings_bp = Blueprint("settings", __name__)
 
@@ -34,6 +36,15 @@ def settings_update():
         result = UserController.update_profile_settings(user.id, data)
 
     if result["success"]:
+        if form_type == "security" and result["message"] != "No changes were made.":
+            refreshed = User.get_by_id(user.id)
+            mail_service = get_mail_service()
+            if refreshed and mail_service.is_ready():
+                mail_service.send_security_alert_email(
+                    to_email=refreshed.email,
+                    name=refreshed.name,
+                    summary=result["message"],
+                )
         flash(result["message"], "success")
     else:
         flash(result["error"], "error")

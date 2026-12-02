@@ -9,6 +9,7 @@ from app.middleware.logger import init_logger
 from app.middleware.not_found_guardian import init_not_found_guardian
 from app.middleware.server_error_guardian import init_server_error_guardian
 from app.middleware.auth_middleware import init_auth_middleware
+from app.services.oauth_service import init_oauth
 from app.models.user import User
 from app.models.announcement import Announcement
 from app.models.job_posting import JobPosting
@@ -48,6 +49,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 migrate.init_app(app, db)
+init_oauth(app)
 
 # Request logger middleware (time, method, route, status, duration)
 init_logger(app)
@@ -236,6 +238,25 @@ def seed_command():
     """Seed the database with sample user and announcement records."""
     from app.seeds.database_seeder import DatabaseSeeder
     DatabaseSeeder.run()
+
+
+@app.cli.command("test-mail")
+def test_mail_command():
+    """Send a test email via the configured MailProvider (Mailtrap)."""
+    import click
+    from app.services.mail_service import get_mail_service
+
+    to_email = os.environ.get("MAIL_TEST_TO") or click.prompt("Recipient email")
+    mail_service = get_mail_service()
+    result = mail_service.send_welcome_email(
+        to_email=to_email,
+        name="Mailtrap Tester",
+        role="alumni",
+    )
+    if result.success:
+        click.echo(f"OK [{result.provider}] status={result.status_code} ids={result.message_ids}")
+    else:
+        click.echo(f"FAILED [{result.provider}] {result.error}", err=True)
 
 
 if __name__ == "__main__":

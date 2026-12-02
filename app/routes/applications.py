@@ -23,6 +23,7 @@ from app.controllers.application_controller import ApplicationController
 from app.middleware.auth_middleware import get_current_user, login_required, require_roles
 from app.models.application import Application
 from app.models.job_posting import JobPosting
+from app.services.mail_service import get_mail_service
 
 applications_bp = Blueprint("applications", __name__, url_prefix="/applications")
 
@@ -109,6 +110,15 @@ def create(job_posting_id=None):
             status_code,
         )
 
+    mail_service = get_mail_service()
+    if mail_service.is_ready() and current_user and current_user.email:
+        mail_service.send_application_submitted_email(
+            to_email=current_user.email,
+            applicant_name=current_user.name,
+            job_title=job.title,
+            company=job.company,
+        )
+
     flash(f"Your application for '{job.title}' at {job.company} has been submitted (Status: Pending).", "success")
     return redirect(url_for("applications.index"))
 
@@ -128,6 +138,17 @@ def update_status(application_id):
             abort(404, description=result["error"])
         flash(result["error"], "error")
         return redirect(url_for("applications.index"))
+
+    app_data = result.get("application") or {}
+    mail_service = get_mail_service()
+    if mail_service.is_ready() and app_data.get("user_email"):
+        mail_service.send_application_status_email(
+            to_email=app_data["user_email"],
+            applicant_name=app_data.get("user_name") or "Applicant",
+            job_title=app_data.get("job_title") or "Job Posting",
+            company=app_data.get("company") or "Alumni Network",
+            new_status=app_data.get("status") or new_status,
+        )
 
     flash(result["message"], "success")
     return redirect(url_for("applications.index"))

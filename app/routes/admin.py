@@ -5,16 +5,28 @@ Restricted to: admin role (@require_roles("admin"))
 """
 
 import os
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+import re
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from app.database import db
-from app.middleware.auth_middleware import require_roles
+from app.middleware.auth_middleware import get_current_user, require_roles
 from app.middleware.error_log import LOG_FILE
 from app.models.user import User, VALID_ROLES
 from app.models.announcement import Announcement
 from app.models.job_posting import JobPosting
 from app.models.application import Application
+from app.services.mail_service import get_mail_service
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MAIL_TEST_TEMPLATES = {
+    "welcome": "Welcome email",
+    "application_submitted": "Application received",
+    "application_status": "Application status update",
+    "security_alert": "Security alert",
+    "password_reset": "Password reset",
+    "custom": "Custom message",
+}
 
 
 def _read_recent_logs(limit: int = 25) -> list[str]:
@@ -57,6 +69,8 @@ def dashboard():
 
     active_tab = request.args.get("tab", "users")
     notice = request.args.get("msg")
+    mail_status = get_mail_service().get_status()
+    last_mail_to = request.args.get("to") or ""
 
     return render_template(
         "admin/index.html",
@@ -68,7 +82,72 @@ def dashboard():
         recent_logs=_read_recent_logs(25),
         active_tab=active_tab,
         notice=notice,
+        mail_status=mail_status,
+        mail_templates=MAIL_TEST_TEMPLATES,
+        last_mail_to=last_mail_to,
     )
+
+
+# ------------------------------------------------------------------
+# Mail Service Test Endpoint
+# ------------------------------------------------------------------
+
+@admin_bp.route("/mail/test", methods=["POST"])
+@require_roles("admin")
+def send_test_mail():
+    """Send a test email through the configured MailService / Mailtrap provider."""
+    admin_user = get_current_user()
+    to_email = (request.form.get("to_email") or "").strip()
+    template = (request.form.get("template") or "welcome").strip().lower()
+    custom_subject = (request.form.get("subject") or "").strip()
+    custom_body = (request.form.get("body") or "").strip()
+
+    if template not in MAIL_TEST_TEMPLATES:
+        template = "welcome"
+
+    if not to_email or not EMAIL_PATTERN.match(to_email):
+        flash("Please enter a valid recipient email address.", "error")
+        return redirect(url_for("admin.dashboard", tab="mail", to=to_email))
+
+    mail_service = get_mail_service()
+    if not mail_service.is_ready():
+        missing = ", ".join(mail_service.get_status().get("missing") or []) or "provider credentials"
+        flash(f"Mail provider is not configured. Missing: {missing}.", "error")
+        return redirect(url_for("admin.dashboard", tab="mail", to=to_email))
+
+    name = admin_user.name if admin_user else "Admin"
+    if template == "application_submitted":
+        result = mail_service.send_application_submitted_email(to_email, name, "Sample Backend Developer", "Alumni Tech")
+    elif template == "application_status":
+        result = mail_service.send_application_status_email(to_email, name, "Sample Backend Developer", "Alumni Tech", "accepted")
+    elif template == "security_alert":
+        result = mail_service.send_security_alert_email(to_email, name, "This is a test security notification.")
+    elif template == "password_reset":
+        result = mail_service.send_password_reset_email(
+            to_email, name, url_for("auth.forgot_password_form", _external=True), 60
+        )
+    elif template == "custom":
+        if not custom_subject or not custom_body:
+            flash("Subject and message are required for a custom email.", "error")
+            return redirect(url_for("admin.dashboard", tab="mail", to=to_email))
+        result = mail_service.send_email(
+            to_email=to_email,
+            to_name=name,
+            subject=custom_subject,
+            text=custom_body,
+            category="Admin Test",
+        )
+    else:
+        result = mail_service.send_welcome_email(to_email, name, "alumni")
+
+    label = MAIL_TEST_TEMPLATES[template]
+    if result.success:
+        ids = f" (message id: {', '.join(result.message_ids)})" if result.message_ids else ""
+        flash(f"{label} sent to {to_email} via {result.provider}{ids}.", "success")
+    else:
+        flash(f"Failed to send {label.lower()}: {result.error}", "error")
+
+    return redirect(url_for("admin.dashboard", tab="mail", to=to_email))
 
 
 # ------------------------------------------------------------------

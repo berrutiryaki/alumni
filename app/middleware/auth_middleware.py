@@ -29,6 +29,8 @@ PUBLIC_PREFIXES = (
     "/flasgger_static/",
     "/api/swagger",
     "/api/health",
+    "/reset-password/",
+    "/auth/",
 )
 
 # Public exact paths allowed for guests
@@ -38,6 +40,7 @@ PUBLIC_EXACT_PATHS = {
     "/hello",
     "/login",
     "/register",
+    "/forgot-password",
     "/logout",
     "/404",
 }

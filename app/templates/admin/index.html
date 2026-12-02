@@ -103,6 +103,9 @@
                     <button type="button" class="filter-pill {% if active_tab == 'logs' %}active{% endif %}" onclick="switchTab('logs', this)">
                         Error Logs ({{ recent_logs|length }})
                     </button>
+                    <button type="button" class="filter-pill {% if active_tab == 'mail' %}active{% endif %}" onclick="switchTab('mail', this)">
+                        Mail Test
+                    </button>
                 </div>
             </div>
 
@@ -329,12 +332,113 @@
                     {% endif %}
                 </div>
             </div>
+
+            <!-- TAB 6: MAIL TEST -->
+            <div id="tab-mail" class="admin-tab" style="{% if active_tab != 'mail' %}display: none;{% endif %}">
+                {% with messages = get_flashed_messages(with_categories=True) %}
+                    {% if messages %}
+                    <div class="flash-stack" role="status" aria-live="polite" style="max-width: 100%;">
+                        {% for category, message in messages %}
+                            <div class="{% if category == 'error' %}error-banner{% else %}success-banner{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="grid-2" style="align-items: start;">
+                    <!-- Provider status -->
+                    <div class="card-light">
+                        <div class="settings-card-kicker">Mail Service</div>
+                        <h3 class="settings-card-title">Provider status</h3>
+                        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
+                            <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                <span style="color: var(--color-lichen-sage);">Provider</span>
+                                <b style="text-transform: capitalize;">{{ mail_status.provider }}</b>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                <span style="color: var(--color-lichen-sage);">Status</span>
+                                {% if mail_status.configured %}
+                                <span class="badge badge-status-accepted">Configured</span>
+                                {% else %}
+                                <span class="badge badge-status-rejected">Not configured</span>
+                                {% endif %}
+                            </div>
+                            {% if mail_status.mode %}
+                            <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                <span style="color: var(--color-lichen-sage);">Mode</span>
+                                <span class="badge {% if mail_status.mode == 'live' %}badge-status-pending{% else %}badge-status-reviewed{% endif %}">{{ mail_status.mode | capitalize }}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                <span style="color: var(--color-lichen-sage);">Endpoint</span>
+                                <code style="font-size: 12px; word-break: break-all; text-align: right;">{{ mail_status.endpoint }}</code>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                <span style="color: var(--color-lichen-sage);">API token</span>
+                                <code style="font-size: 12px;">{{ mail_status.token_masked or '—' }}</code>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                <span style="color: var(--color-lichen-sage);">Sender</span>
+                                <span style="text-align: right;">{{ mail_status.from_name }} &lt;{{ mail_status.from_email }}&gt;</span>
+                            </div>
+                            {% endif %}
+                            {% if mail_status.warnings %}
+                            {% for w in mail_status.warnings %}
+                            <div style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 16px; padding: 12px 16px; font-size: 13px; font-weight: 500;">{{ w }}</div>
+                            {% endfor %}
+                            {% endif %}
+                            {% if mail_status.missing %}
+                            <div class="error-banner" style="margin: 4px 0 0;">
+                                Missing settings: {{ mail_status.missing | join(', ') }}. Add them to your <code>.env</code> file and restart the server.
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Test form -->
+                    <div class="card-light">
+                        <div class="settings-card-kicker">Send a test</div>
+                        <h3 class="settings-card-title">Test email</h3>
+                        <form action="/admin/mail/test" method="POST" style="margin-top: 16px;">
+                            <div class="field">
+                                <label for="mail_to_email">Recipient email <span class="req">*</span></label>
+                                <input type="email" id="mail_to_email" name="to_email" class="input-pill" value="{{ last_mail_to or current_user.email }}" required>
+                            </div>
+                            <div class="field">
+                                <label for="mail_template">Email type</label>
+                                <select id="mail_template" name="template" class="select-pill" onchange="toggleCustomMail()">
+                                    {% for key, label in mail_templates.items() %}
+                                    <option value="{{ key }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div id="customMailFields" style="display: none;">
+                                <div class="field">
+                                    <label for="mail_subject">Subject</label>
+                                    <input type="text" id="mail_subject" name="subject" class="input-pill" placeholder="Test subject">
+                                </div>
+                                <div class="field">
+                                    <label for="mail_body">Message</label>
+                                    <textarea id="mail_body" name="body" class="textarea-pill" placeholder="Write your test message..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions" style="margin-top: 8px; padding-top: 18px;">
+                                <button type="submit" class="btn btn-sprout" {% if not mail_status.configured %}disabled style="opacity: 0.6; cursor: not-allowed;"{% endif %}>Send test email</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
     {% include 'partials/footer.html' %}
 
     <script>
+        function toggleCustomMail() {
+            const sel = document.getElementById('mail_template');
+            const box = document.getElementById('customMailFields');
+            if (sel && box) box.style.display = (sel.value === 'custom') ? 'block' : 'none';
+        }
         function switchTab(tabName, btn) {
             document.querySelectorAll('.admin-tab').forEach(el => el.style.display = 'none');
             const target = document.getElementById('tab-' + tabName);

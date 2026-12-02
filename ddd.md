@@ -219,6 +219,12 @@ flowchart TD
 | Show login form | `GET` | `/login` | — | `login.html` |
 | Authenticate user | `POST` | `/login` | `UserController.login(data)` | Sets `session['user_id']`, redirects to `/` |
 | Log out user | `POST` | `/logout` | — | Clears `session`, redirects to `/` |
+| Request password reset | `GET, POST` | `/forgot-password` | `request_password_reset(email)` | `forgot_password.html` *(sends signed 1h reset link via MailService)* |
+| Complete password reset | `GET, POST` | `/reset-password/<token>` | `reset_password(token, ...)` | `reset_password.html` *(single-use token; redirects to `/login`)* |
+| GitHub OAuth login | `GET` | `/auth/github` | `oauth.github.authorize_redirect` | Redirects to GitHub consent screen (Authlib) |
+| GitHub OAuth callback | `GET` | `/auth/github/callback` | `find_or_create_oauth_user(email, name)` | Logs in existing user or creates `student` user, sets `session['user_id']`, redirects to `/` |
+| Google OAuth login | `GET` | `/auth/google` | `oauth.google.authorize_redirect` | Redirects to Google consent screen (Authlib) |
+| Google OAuth callback | `GET` | `/auth/google/callback` | `find_or_create_oauth_user(email, name)` | Logs in existing user or creates `student` user, sets `session['user_id']`, redirects to `/` |
 | View account settings | `GET` | `/settings` | — | `settings.html` *(authenticated only; guest → `/login`)* |
 | Update profile / security | `POST` | `/settings` | `UserController.update_profile_settings` / `update_security_settings` | Updates profile/career or email/password (`role` read-only), flashes result, redirects to `/settings` |
 | Delete own account | `POST` | `/settings/delete` | `UserController.delete_own_account(id)` | Deletes user & applications, calls `session.clear()`, redirects to `/` |

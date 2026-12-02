@@ -28,6 +28,12 @@
     <section class="band band-light" style="padding-top: 56px;">
         <div class="container">
             <div class="form-shell">
+                {% with messages = get_flashed_messages(with_categories=True) %}
+                    {% for category, message in messages %}
+                    <div class="{% if category == 'error' %}error-banner{% else %}success-banner{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
                 {% if error %}
                 <div class="error-banner">{{ error }}</div>
                 {% endif %}
@@ -140,6 +146,8 @@
                         <a href="/users" class="btn btn-outline btn-lg">View directory</a>
                     </div>
                 </form>
+
+                {% include 'partials/oauth_buttons.html' %}
 
                 <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--color-soft-mist); text-align: center; font-size: 14px; color: var(--color-onyx-olive);">
                     Already have an account?

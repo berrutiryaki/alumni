@@ -28,6 +28,12 @@
     <section class="band band-light" style="padding-top: 56px;">
         <div class="container">
             <div class="form-shell" style="max-width: 540px;">
+                {% with messages = get_flashed_messages(with_categories=True) %}
+                    {% for category, message in messages %}
+                    <div class="{% if category == 'error' %}error-banner{% else %}success-banner{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
                 {% if error %}
                 <div class="error-banner">{{ error }}</div>
                 {% endif %}
@@ -56,12 +62,17 @@
                             required
                             placeholder="••••••••"
                         >
+                        <div style="margin-top: 8px; text-align: right;">
+                            <a href="/forgot-password" style="font-size: 13px; color: var(--color-deep-verdant); font-weight: 600; text-decoration: underline;">Forgot password?</a>
+                        </div>
                     </div>
 
                     <div class="form-actions">
                         <button type="submit" class="btn btn-sprout btn-lg" style="width: 100%;">Log in</button>
                     </div>
                 </form>
+
+                {% include 'partials/oauth_buttons.html' %}
 
                 <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--color-soft-mist); text-align: center; font-size: 14px; color: var(--color-onyx-olive);">
                     Don't have an account?

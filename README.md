@@ -153,14 +153,62 @@ docker compose logs -f
 
 ## Architecture
 
-The project follows the **MVC (Model-View-Controller)** pattern adapted for a REST API context. In an API-first application there are no server-rendered views; the "View" layer is replaced by **Serializers / Response Schemas** that shape the JSON output returned to clients.
+The project follows a layered **MVC (Model-View-Controller)** architecture extended with dedicated **Middleware**, **Routing**, **Service**, and **Data Generation** layers, serving both server-rendered HTML views and a JSON REST API from a single Flask codebase.
 
+### Request Flow
+
+```text
+Client (Browser / API)
+  └─► Middleware Layer   (app/middleware/)   — Request logging, Auth & RBAC gatekeeper, 404/5xx guardians
+        └─► Route Layer  (app/routes/)       — Flask Blueprints & route-level guards
+              └─► Controller Layer (app/controllers/) — Validation, business rules & privacy filtering
+                    ├─► Service Layer  (app/services/)  ─► Provider Layer (app/providers/) — Mailtrap API
+                    └─► Model Layer    (app/models/)    — SQLAlchemy ORM, relationships & DB persistence
+                          └─► View Layer (app/templates/ & JSON) — Jinja2 HTML templates or JSON responses
 ```
-MVC Layer        REST API Equivalent       Responsibility
------------      ---------------------     ----------------------------------------
-Model            models/                   Data structure, database schema, ORM logic
-View             serializers/ + JSON       Shape and format the HTTP response body
-Controller       routes/ (Blueprints)      Handle requests, call services, return responses
+
+### Application Layers
+
+| Layer | Location | Pattern / Role | Responsibility |
+|-------|----------|----------------|----------------|
+| **Middleware** | `app/middleware/` | Cross-cutting | Request/response logging (`logger.py`), session & RBAC authorization (`auth_middleware.py`), `401`/`403`/`404`/`5xx` error guardians, and rotating error logs (`error_log.py`). |
+| **Routes (Blueprints)** | `app/routes/` | Entry / HTTP mapping | Maps HTTP endpoints to handlers for both HTML pages (`/users`, `/job-postings`, `/applications`, `/announcements`, `/settings`, `/admin`, `/login`, `/register`) and REST API (`/api/*`). |
+| **Controllers** | `app/controllers/` | **C** in MVC | Executes business rules, input validation, duplicate prevention (`409 Conflict`), role-based privacy filtering, and delegates persistence to models (`*_controller.py` for HTML, `api_*_controller.py` for JSON). |
+| **Services** | `app/services/` | Domain / Orchestration | High-level services: `mail_service.py` (branded transactional emails), `password_reset_service.py` (signed single-use reset tokens), and `oauth_service.py` (GitHub & Google OAuth via Authlib). |
+| **Providers** | `app/providers/` | Adapter / Outbound | Abstract provider contracts (`mail_provider.py`) and concrete third-party adapters (`mailtrap_provider.py`) communicating with external APIs. |
+| **Models & Database** | `app/models/`, `app/database.py`, `migrations/` | **M** in MVC | SQLAlchemy ORM tables (`User`, `Announcement`, `JobPosting`, `Application`), foreign-key relationships, `to_dict()` serialization, and Flask-Migrate / Alembic schema migrations. |
+| **Views & Static Assets** | `app/templates/`, `static/` | **V** in MVC | Dual output: Jinja2 HTML templates styled with `static/css/theme.css` for web users, and JSON payloads (`jsonify`) for REST API consumers. |
+| **Factories & Seeders** | `app/factories/`, `app/seeds/` | Dev / Test Data | Factory-pattern generators and seeders for populating realistic users, announcements, job postings, and applications. |
+
+### External Services
+
+| Service | Provider | Purpose | Status |
+|---------|----------|---------|--------|
+| **Mail** | **Mailtrap** (`app/providers/mailtrap_provider.py` + `app/services/mail_service.py`) | Outbound transactional email delivery via [Mailtrap API](https://docs.mailtrap.io/api-docs) (`sandbox` and `live` modes) for registration welcomes, password resets, job application receipts, status updates, and security alerts. | Live |
+| **OAuth 2.0** | **GitHub & Google** (`app/services/oauth_service.py` via `Authlib`) | Social sign-in and auto-registration (`student` default role) via `/auth/github/callback` and `/auth/google/callback`. | Live |
+
+**OAuth Setup (`.env`):**
+```env
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+```
+- GitHub Callback URL: `http://127.0.0.1:5000/auth/github/callback`
+- Google Callback URL: `http://127.0.0.1:5000/auth/google/callback`
+
+**Mailtrap Setup (`.env`):**
+```env
+MAIL_PROVIDER=mailtrap
+MAILTRAP_MODE=sandbox          # 'sandbox' (Email Testing) or 'live' (Email Sending)
+MAILTRAP_API_TOKEN=your_token
+MAILTRAP_INBOX_ID=your_inbox_id # required when MAILTRAP_MODE=sandbox
+MAIL_FROM_EMAIL=hello@demomailtrap.co
+MAIL_FROM_NAME=Alumni Platform
+```
+```bash
+# Verify Mailtrap delivery from CLI
+python -m flask --app run test-mail
 ```
 
 ### Directory Structure
@@ -195,6 +243,15 @@ alumni/
 │   │   ├── api_job_posting_controller.py
 │   │   ├── application_controller.py
 │   │   └── api_application_controller.py
+│   │
+│   ├── services/                 # Application Service layer
+│   │   ├── __init__.py
+│   │   └── mail_service.py       # Transactional email workflows (welcome, applications, security)
+│   │
+│   ├── providers/                # External Service Providers (swappable adapters)
+│   │   ├── __init__.py
+│   │   ├── mail_provider.py      # Abstract MailProvider contract, MailMessage & MailResult
+│   │   └── mailtrap_provider.py  # Mailtrap REST API adapter (sandbox & live endpoints)
 │   │
 │   ├── routes/                   # Route Blueprints
 │   │   ├── auth.py               # Auth routes (/register, /login, /logout)
