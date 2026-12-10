@@ -5,11 +5,14 @@ Handles user-facing routes that return HTML responses (including /register).
 Delegates all data operations to the SQLAlchemy User model.
 """
 
+import os
 from werkzeug.security import generate_password_hash
 from app.database import db
 from app.models.user import User, VALID_ROLES
 from app.models.application import Application
 from app.models.announcement import Announcement
+
+PUBLIC_REGISTRATION_ROLES = ("student", "alumni", "academician")
 
 
 class UserController:
@@ -57,23 +60,25 @@ class UserController:
         email = (data.get("email") or "").strip().lower()
         password = data.get("password") or ""
         confirm_password = data.get("confirm_password") or ""
-        role = (data.get("role") or "").strip().lower()
+        requested_role = (data.get("role") or "").strip().lower()
         department = (data.get("department") or "").strip() or None
         graduation_year_raw = (str(data.get("graduation_year") or "")).strip()
 
-        if not name or not email or not password or not confirm_password or not role:
+        if not name or not email or not password or not confirm_password:
             return {
                 "success": False,
                 "user": None,
-                "error": "Please fill in all required fields (Name, Email, Password, Confirm Password, and Role).",
+                "error": "Please fill in all required fields (Name, Email, Password, and Confirm Password).",
             }
 
-        if role not in VALID_ROLES:
-            return {
-                "success": False,
-                "user": None,
-                "error": f"Invalid role '{role}'. Allowed roles: {', '.join(VALID_ROLES)}.",
-            }
+        # Only emails whitelisted in ADMIN_EMAILS can register with the 'admin' role.
+        admin_emails = [e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
+        if email in admin_emails:
+            role = "admin"
+        elif requested_role in PUBLIC_REGISTRATION_ROLES:
+            role = requested_role
+        else:
+            role = "alumni"
 
         if password != confirm_password:
             return {

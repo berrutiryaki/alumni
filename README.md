@@ -185,10 +185,11 @@ Client (Browser / API)
 | Service | Provider | Purpose | Status |
 |---------|----------|---------|--------|
 | **Mail** | **Mailtrap** (`app/providers/mailtrap_provider.py` + `app/services/mail_service.py`) | Outbound transactional email delivery via [Mailtrap API](https://docs.mailtrap.io/api-docs) (`sandbox` and `live` modes) for registration welcomes, password resets, job application receipts, status updates, and security alerts. | Live |
-| **OAuth 2.0** | **GitHub & Google** (`app/services/oauth_service.py` via `Authlib`) | Social sign-in and auto-registration (`student` default role) via `/auth/github/callback` and `/auth/google/callback`. | Live |
+| **OAuth 2.0** | **GitHub & Google** (`app/services/oauth_service.py` via `Authlib`) | Social sign-in and auto-registration (`admin` if email is in `ADMIN_EMAILS`, else `alumni`) via `/auth/github/callback` and `/auth/google/callback`. | Live |
 
-**OAuth Setup (`.env`):**
+**OAuth & Admin Whitelist Setup (`.env`):**
 ```env
+ADMIN_EMAILS=admin@example.com
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 GOOGLE_CLIENT_ID=your_google_client_id

@@ -115,19 +115,22 @@ def find_or_create_oauth_user(email: str, name: str | None = None) -> tuple[User
     """
     Look up a user by normalized email.
     - If found: return (existing_user, False) without altering role or profile.
-    - If not found: create a new user with default role='student' and return (new_user, True).
+    - If not found: assign 'admin' only if email is in ADMIN_EMAILS, else 'alumni', and return (new_user, True).
     """
     normalized_email = (email or "").strip().lower()
     existing = User.query.filter_by(email=normalized_email).first()
     if existing is not None:
         return existing, False
 
+    admin_emails = [e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
+    role = "admin" if normalized_email in admin_emails else "alumni"
+
     display_name = (name or "").strip() or normalized_email.split("@")[0]
     new_user = User.create({
         "name": display_name,
         "email": normalized_email,
-        "role": "student",
-        "status": "student",
+        "role": role,
+        "status": role,
         "password_hash": None,
     })
 

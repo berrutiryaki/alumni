@@ -20,7 +20,7 @@
             </div>
             <h1 class="display-md">Join the <span class="accent">community</span>.</h1>
             <p class="lead" style="margin-top: 12px; max-width: 600px;">
-                Register your profile as a student, graduate, academician or administrator.
+                Register your profile as a student, graduate, or academician.
             </p>
         </div>
     </section>
@@ -104,7 +104,6 @@
                                 <option value="student" {% if selected_role == 'student' %}selected{% endif %}>Student</option>
                                 <option value="alumni" {% if selected_role == 'alumni' %}selected{% endif %}>Alumni</option>
                                 <option value="academician" {% if selected_role == 'academician' %}selected{% endif %}>Academician</option>
-                                <option value="admin" {% if selected_role == 'admin' %}selected{% endif %}>Admin</option>
                             </select>
                         </div>
 
@@ -172,10 +171,6 @@
             academician: {
                 title: "Academician Privileges:",
                 desc: "Can publish academic/scholarship announcements, post research & assistantship roles, and open academic mentorship."
-            },
-            admin: {
-                title: "Admin Privileges:",
-                desc: "Full CRUD and moderation access across users, roles, announcements, job postings, and applications."
             }
         };
 

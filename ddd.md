@@ -200,6 +200,7 @@ flowchart TD
 ### Business Rules
 
 - Accepted registered user roles (`status`) are: `student`, `alumni`, `academician`, and `admin` (unauthenticated sessions are treated as `guest`).
+- **Admin Registration Guard (`ADMIN_EMAILS`):** Only emails listed in the `ADMIN_EMAILS` environment variable (comma-separated) receive the `"admin"` role on `/register` or first-time OAuth login (`/auth/github/callback`, `/auth/google/callback`); non-whitelisted emails default to `"alumni"` on OAuth (or their chosen non-admin role on `/register`) and can never self-assign `"admin"`.
 - `graduation_year` is stored only when `status` is `"alumni"`; it is automatically set to `None` if `status` is `"student"`, `"academician"`, or `"admin"`.
 - Both `student` and `alumni` users can submit job applications (`Application` action table).
 - `alumni`, `academician`, and `admin` users can publish job/internship postings (`JobPosting`) and open mentorship programs; `student` users (and junior `alumni`) can apply to mentorship programs.
