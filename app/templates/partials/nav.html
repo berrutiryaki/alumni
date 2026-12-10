@@ -26,10 +26,6 @@
         </div>
 
         <div class="nav-actions">
-            {% if current_user and current_user.role == 'admin' %}
-            <a href="/api/swagger" target="_blank" class="btn btn-ghost btn-sm">Swagger API</a>
-            {% endif %}
-
             {% if current_user %}
             <span class="nav-role-badge" title="Active Role">{{ current_user.role }}</span>
             <div class="user-dropdown" id="userDropdown">
@@ -49,6 +45,7 @@
 
                     {% if current_user.role == 'admin' %}
                     <a href="/admin" class="user-dropdown-item">Admin Panel</a>
+                    <a href="/api/swagger" target="_blank" class="user-dropdown-item">Swagger API</a>
                     {% endif %}
 
                     {% if current_user.role in ['alumni', 'academician', 'admin'] %}

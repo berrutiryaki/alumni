@@ -82,24 +82,32 @@ h1, h2, h3, h4, p { margin: 0; }
 .eyebrow { font-family: var(--font-serif); font-size: 18px; color: var(--color-lichen-sage); letter-spacing: 0.03em; }
 
 /* ---------- Floating pill navigation ---------- */
-.nav-wrap { position: fixed; top: 24px; left: 0; right: 0; z-index: 50; padding: 0 24px; pointer-events: none; }
+.nav-wrap {
+    position: sticky;
+    top: 12px;
+    z-index: 50;
+    padding: 12px 24px 0;
+    height: auto;
+    pointer-events: none;
+}
 .nav-pill {
     pointer-events: auto;
     max-width: var(--page-max-width);
     margin: 0 auto;
+    height: auto;
     background: rgba(48, 50, 42, 0.9);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 28px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-    padding: 8px 8px 8px 24px;
+    padding: 8px 10px 8px 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
     flex-wrap: wrap;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; letter-spacing: -0.031em; color: var(--color-pure-white); }
+.brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; font-weight: 700; font-size: 20px; letter-spacing: -0.031em; color: var(--color-pure-white); }
 .brand-tag {
     background: var(--color-electric-sprout);
     color: var(--color-onyx-olive);
@@ -108,21 +116,22 @@ h1, h2, h3, h4, p { margin: 0; }
     letter-spacing: 0;
     padding: 4px 12px;
     border-radius: 40px;
+    white-space: nowrap;
 }
-.nav-links { display: flex; align-items: center; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
-.nav-links::-webkit-scrollbar { display: none; }
+.nav-links { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; overflow: visible; }
 .nav-links a {
     color: var(--color-pale-fern);
     font-weight: 500;
-    font-size: 14px;
-    padding: 7px 12px;
+    font-size: 13.5px;
+    padding: 7px 9px;
     border-radius: 8px;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: color 0.15s, background 0.15s;
 }
 .nav-links a:hover { color: var(--color-pure-white); }
 .nav-links a.active { color: var(--color-pure-white); background: var(--color-moss-shadow); }
-.nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; position: relative; }
+.nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; position: relative; }
 
 /* ---------- User Account Dropdown & Role Badge ---------- */
 .nav-role-badge {
@@ -295,7 +304,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 
 /* ---------- Hero atmosphere ---------- */
-.hero { position: relative; overflow: hidden; padding: 168px 0 72px; text-align: center; }
+.hero { position: relative; overflow: hidden; padding: 96px 0 72px; text-align: center; }
 .hero > .container { position: relative; z-index: 2; }
 .orb {
     position: absolute;
@@ -394,7 +403,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .page-hero {
     position: relative;
     overflow: hidden;
-    padding: 148px 0 56px;
+    padding: 76px 0 56px;
 }
 .page-hero > .container { position: relative; z-index: 2; }
 .page-hero-row {
@@ -764,12 +773,14 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 @media (max-width: 640px) {
     .band { padding: 64px 0; }
-    .hero { padding: 200px 0 48px; }
+    .hero { padding: 48px 0 48px; }
+    .page-hero { padding: 36px 0 40px; }
     .grid-4, .grid-2 { grid-template-columns: 1fr; }
-    .nav-pill { padding: 8px 8px 8px 18px; }
+    .nav-wrap { top: 12px; padding: 8px 12px 0; height: auto; }
+    .nav-pill { padding: 10px 12px; border-radius: 20px; height: auto; gap: 8px; }
     .nav-actions .btn-ghost { display: none; }
-    .nav-links { order: 3; flex-basis: 100%; flex-wrap: wrap; overflow: visible; }
-    .nav-links a { padding: 6px 10px; }
+    .nav-links { order: 3; flex-basis: 100%; flex-wrap: wrap; overflow: visible; gap: 4px; }
+    .nav-links a { padding: 6px 9px; white-space: nowrap; }
     .job-row { flex-direction: column; align-items: flex-start; }
     .orb-a { width: 340px; height: 340px; }
 }
