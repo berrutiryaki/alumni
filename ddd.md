@@ -673,7 +673,7 @@ Runs before and after every request (`@app.before_request`, `@app.after_request`
 
 ## Swagger / OpenAPI
 
-Interactive API documentation is available at:
+Interactive API documentation (**Admin only** — guests are redirected to `/login`, non-admin roles receive `403 Forbidden`) is available at:
 
 ```
 http://localhost:5000/api/swagger

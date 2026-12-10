@@ -26,8 +26,6 @@ from app.models.user import User
 # Public path prefixes that never require authentication
 PUBLIC_PREFIXES = (
     "/static/",
-    "/flasgger_static/",
-    "/api/swagger",
     "/api/health",
     "/reset-password/",
     "/auth/",
@@ -160,6 +158,26 @@ def _check_central_rbac(path: str, method: str, role: str):
     if clean_path in PUBLIC_EXACT_PATHS or any(path.startswith(p) for p in PUBLIC_PREFIXES):
         return None
 
+    # 1b. Swagger UI & OpenAPI specification are strictly Admin-only
+    if clean_path == "/api/swagger" or path.startswith("/api/swagger") or path.startswith("/flasgger_static/"):
+        if role == "guest":
+            log_error(401, method, path, "[guest] Unauthenticated access to Swagger UI")
+            if clean_path.endswith(".json"):
+                return jsonify({
+                    "status": "error",
+                    "code": 401,
+                    "reason": "Authentication required. Swagger UI is restricted to Admin users only.",
+                    "role": "guest",
+                    "path": path,
+                }), 401
+            return redirect(url_for("auth.login_form", next=path))
+        if role != "admin":
+            abort(
+                403,
+                description=f"Your current role is '{role.capitalize()}'. Swagger UI (/api/swagger) is restricted to Admin users only.",
+            )
+        return None
+
     # 2. API routes remain accessible for programmatic/Swagger testing unless X-User-Id is provided
     if path.startswith("/api/"):
         if role != "guest":
@@ -289,7 +307,7 @@ def init_auth_middleware(app: Flask) -> None:
             else "You do not have permission to perform this action."
         )
         log_error(403, request.method, request.path, f"[{user_role}] {reason}")
-        if request.path.startswith("/api/"):
+        if request.path.startswith("/api/") and request.path.rstrip("/") != "/api/swagger":
             return jsonify({
                 "status": "error",
                 "code": 403,

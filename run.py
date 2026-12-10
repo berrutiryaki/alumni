@@ -31,6 +31,23 @@ load_dotenv()
 app = Flask(__name__, template_folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app', 'templates'))
 app.secret_key = os.environ.get("SECRET_KEY", "alumni-platform-dev-secret-key-2026")
 
+# Production-safe debug configuration:
+# Debug mode is OFF by default and always disabled in production / cloud hosts.
+_is_production = (
+    os.environ.get("FLASK_ENV", "").strip().lower() == "production"
+    or any(
+        os.environ.get(var)
+        for var in ("RENDER", "RAILWAY_ENVIRONMENT", "FLY_APP_NAME", "DYNO", "K_SERVICE", "VERCEL")
+    )
+)
+_debug_enabled = (
+    False
+    if _is_production
+    else os.environ.get("FLASK_DEBUG", "0").strip().lower() in ("1", "true", "yes", "on")
+)
+app.debug = _debug_enabled
+app.config["DEBUG"] = _debug_enabled
+
 # ------------------------------------------------------------------
 # Database Configuration & Migration
 # ------------------------------------------------------------------
@@ -260,4 +277,5 @@ def test_mail_command():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(host="0.0.0.0", port=port, debug=_debug_enabled)

@@ -45,7 +45,7 @@ Universities lose contact with graduates the moment they leave campus. Alumni so
 | `/api/job-postings` | `GET, POST, PUT, PATCH, DELETE` | Job Postings REST API + nested `/applications` |
 | `/api/applications` | `GET, POST, PUT, PATCH, DELETE` | Applications REST API |
 | `/api/health` | `GET` | API health check |
-| `/api/swagger` | `GET` | Interactive Swagger / OpenAPI documentation |
+| `/api/swagger` | `GET` | Interactive Swagger / OpenAPI documentation (`admin` only) |
 
 ### Roadmap
 
@@ -80,7 +80,7 @@ Five actors are defined in [ddd.md](ddd.md) (`guest` for unauthenticated visitor
 | Submit Job Applications (`/applications/new`) | ❌ | ✅ | ✅ | ❌ | ✅ |
 | Publish & Manage Job Postings (`/job-postings/new`) | ❌ | ❌ | ✅ | ✅ | ✅ |
 | Publish & Manage Announcements (`/announcements/new`) | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Access Admin Panel & Manage User Roles (`/admin`) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Access Admin Panel, Swagger UI & Manage User Roles (`/admin`, `/api/swagger`) | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 ### Auth Middleware & Route Guards (`app/middleware/auth_middleware.py`)
 - **Central `before_request` Gatekeeper:** Loads `g.current_user` once per request and enforces role rules centrally on protected web routes.

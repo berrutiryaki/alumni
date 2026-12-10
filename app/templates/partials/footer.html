@@ -42,7 +42,9 @@
             </div>
             <div>
                 <h4>Developers</h4>
+                {% if f_role == 'admin' %}
                 <a href="/api/swagger" target="_blank">Swagger UI</a>
+                {% endif %}
                 <a href="/api/health">/api/health</a>
                 <a href="/api/job-postings">/api/job-postings</a>
                 <a href="/api/applications">/api/applications</a>
