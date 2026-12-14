@@ -23,6 +23,7 @@ from app.controllers.application_controller import ApplicationController
 from app.middleware.auth_middleware import get_current_user, login_required, require_roles
 from app.models.application import Application
 from app.models.job_posting import JobPosting
+from app.services.cloudinary_service import upload_resume_pdf
 from app.services.mail_service import get_mail_service
 
 applications_bp = Blueprint("applications", __name__, url_prefix="/applications")
@@ -90,10 +91,30 @@ def create(job_posting_id=None):
         flash("Please select a valid job posting before applying.", "error")
         return redirect(url_for("job_postings.index"))
 
+    # Handle optional PDF CV upload via Cloudinary (falls back to manual resume_url link)
+    resume_url = (data.get("resume_url") or "").strip() or None
+    resume_file = request.files.get("resume_file")
+    if resume_file and resume_file.filename:
+        if Application.find_duplicate(current_user.id, job.id) is None:
+            upload_res = upload_resume_pdf(resume_file)
+            if not upload_res["success"]:
+                flash(upload_res["error"], "error")
+                return (
+                    render_template(
+                        "application/create.html",
+                        job=job,
+                        error=None,
+                        already_applied=False,
+                        form_data=data,
+                    ),
+                    400,
+                )
+            resume_url = upload_res["url"]
+
     # Never accept user_id or status from client form; bind strictly in backend
     payload = {
         "job_posting_id": job.id,
-        "resume_url": data.get("resume_url"),
+        "resume_url": resume_url,
         "cover_letter": data.get("cover_letter"),
     }
     result = ApplicationController.create(payload, current_user=current_user)

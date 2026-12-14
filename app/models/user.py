@@ -24,6 +24,7 @@ class User(db.Model):
     job_title = db.Column(db.String(120), nullable=True)
     location = db.Column(db.String(120), nullable=True)
     linkedin_url = db.Column(db.String(255), nullable=True)
+    avatar_url = db.Column(db.String(500), nullable=True)
 
     # ------------------------------------------------------------------
     # Relationships
@@ -35,7 +36,8 @@ class User(db.Model):
                  department: str = None, graduation_year: int = None,
                  password: str = None, password_hash: str = None,
                  company: str = None, job_title: str = None,
-                 location: str = None, linkedin_url: str = None):
+                 location: str = None, linkedin_url: str = None,
+                 avatar_url: str = None):
         resolved_role = (role or status or "student").strip().lower()
         if resolved_role not in VALID_ROLES:
             resolved_role = "student"
@@ -50,6 +52,7 @@ class User(db.Model):
         self.job_title = job_title
         self.location = location
         self.linkedin_url = linkedin_url
+        self.avatar_url = avatar_url
 
         if password:
             self.set_password(password)
@@ -98,6 +101,7 @@ class User(db.Model):
             "job_title": self.job_title,
             "location": self.location,
             "linkedin_url": self.linkedin_url,
+            "avatar_url": self.avatar_url,
         }
 
     # ------------------------------------------------------------------
@@ -185,6 +189,8 @@ class User(db.Model):
             user.location = data["location"]
         if "linkedin_url" in data:
             user.linkedin_url = data["linkedin_url"]
+        if "avatar_url" in data:
+            user.avatar_url = data["avatar_url"]
         if data.get("password"):
             user.set_password(data["password"])
         try:

@@ -68,6 +68,25 @@ db.init_app(app)
 migrate.init_app(app, db)
 init_oauth(app)
 
+with app.app_context():
+    try:
+        _inspector = db.inspect(db.engine)
+        if "users" in _inspector.get_table_names():
+            _user_cols = {col["name"] for col in _inspector.get_columns("users")}
+            if "avatar_url" not in _user_cols:
+                if db.engine.dialect.name == "postgresql":
+                    db.session.execute(
+                        db.text('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(500)')
+                    )
+                else:
+                    db.session.execute(
+                        db.text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500)")
+                    )
+                db.session.commit()
+    except Exception as _schema_exc:
+        db.session.rollback()
+        print(f"[DB Schema Check] users.avatar_url check skipped: {_schema_exc}")
+
 # Request logger middleware (time, method, route, status, duration)
 init_logger(app)
 

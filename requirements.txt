@@ -8,3 +8,4 @@ python-dotenv==1.2.4
 Faker==40.43.0
 Authlib==1.9.10
 requests==2.34.2
+cloudinary

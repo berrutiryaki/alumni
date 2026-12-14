@@ -294,16 +294,20 @@ class UserController:
             except ValueError:
                 return {"success": False, "error": "Graduation year must be a valid year between 1900 and 2100."}
 
+        update_payload = {
+            "name": name,
+            "department": department,
+            "graduation_year": graduation_year,
+            "company": company,
+            "job_title": job_title,
+            "location": location,
+            "linkedin_url": linkedin_url,
+        }
+        if data.get("avatar_url"):
+            update_payload["avatar_url"] = data["avatar_url"]
+
         try:
-            User.partial_update(user_id, {
-                "name": name,
-                "department": department,
-                "graduation_year": graduation_year,
-                "company": company,
-                "job_title": job_title,
-                "location": location,
-                "linkedin_url": linkedin_url,
-            })
+            User.partial_update(user_id, update_payload)
             return {"success": True, "message": "Your profile and career information have been updated."}
         except Exception as e:
             return {"success": False, "error": f"Database error: {str(e)}"}

@@ -86,7 +86,13 @@
                         <tr class="user-row" data-status="{{ u_role }}" data-search="{{ (user.name ~ ' ' ~ user.email ~ ' ' ~ u_role ~ ' ' ~ (user.department or '')) | lower }}">
                             <td>
                                 <div class="user-cell">
-                                    <span class="avatar">{{ (user.name or 'U')[0] | upper }}</span>
+                                    <span class="avatar">
+                                        {% if user.avatar_url %}
+                                        <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="avatar-img">
+                                        {% else %}
+                                        {{ (user.name or 'U')[0] | upper }}
+                                        {% endif %}
+                                    </span>
                                     <div>
                                         <div class="user-name">{{ user.name }}</div>
                                         <div class="user-id">ID #{{ user.id }}</div>

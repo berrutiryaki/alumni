@@ -25,7 +25,11 @@
             <div class="page-hero-row">
                 <div style="display: flex; align-items: center; gap: 20px;">
                     <span class="avatar" style="width: 64px; height: 64px; font-size: 26px;">
+                        {% if current_user.avatar_url %}
+                        <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}" class="avatar-img">
+                        {% else %}
                         {{ (current_user.name or 'U')[0] | upper }}
+                        {% endif %}
                     </span>
                     <div>
                         <h1 class="display-md">Account <span class="accent">Settings</span>.</h1>
@@ -68,8 +72,28 @@
                         <span class="badge">{{ u_role | capitalize }}</span>
                     </div>
 
-                    <form action="/settings" method="POST">
+                    <form action="/settings" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="form_type" value="profile">
+
+                        <div class="field" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 14px 16px; background: var(--color-pure-white); border: 1px solid var(--color-soft-mist); border-radius: 16px;">
+                            <span class="avatar" style="width: 56px; height: 56px; font-size: 22px;">
+                                {% if current_user.avatar_url %}
+                                <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}" class="avatar-img">
+                                {% else %}
+                                {{ (current_user.name or 'U')[0] | upper }}
+                                {% endif %}
+                            </span>
+                            <div style="flex: 1; min-width: 220px;">
+                                <label for="avatar_file" style="margin-bottom: 6px;">Profile Photo <span class="hint">(JPG, PNG, WEBP &middot; max 5 MB)</span></label>
+                                <input
+                                    type="file"
+                                    id="avatar_file"
+                                    name="avatar_file"
+                                    class="input-pill file-input-pill"
+                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                >
+                            </div>
+                        </div>
 
                         <div class="form-grid-2">
                             <div class="field">

@@ -23,7 +23,11 @@
             <div class="page-hero-row">
                 <div style="display: flex; align-items: center; gap: 20px;">
                     <span class="avatar" style="width: 64px; height: 64px; font-size: 26px;">
+                        {% if user.avatar_url %}
+                        <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="avatar-img">
+                        {% else %}
                         {{ (user.name or 'U')[0] | upper }}
+                        {% endif %}
                     </span>
                     <div>
                         <h1 class="display-md">{{ user.name }}</h1>

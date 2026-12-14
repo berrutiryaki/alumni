@@ -10,6 +10,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from app.controllers.user_controller import UserController
 from app.middleware.auth_middleware import get_current_user, login_required
 from app.models.user import User
+from app.services.cloudinary_service import upload_avatar_image
 from app.services.mail_service import get_mail_service
 
 settings_bp = Blueprint("settings", __name__)
@@ -33,6 +34,13 @@ def settings_update():
     if form_type == "security":
         result = UserController.update_security_settings(user.id, data)
     else:
+        avatar_file = request.files.get("avatar_file")
+        if avatar_file and avatar_file.filename:
+            upload_res = upload_avatar_image(avatar_file)
+            if not upload_res["success"]:
+                flash(upload_res["error"], "error")
+                return redirect(url_for("settings.settings_page"))
+            data["avatar_url"] = upload_res["url"]
         result = UserController.update_profile_settings(user.id, data)
 
     if result["success"]:

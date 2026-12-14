@@ -148,6 +148,7 @@ erDiagram
 | `job_title` | `str` | `job_title` | No | `None` | Current position / job title (editable via `/settings`) |
 | `location` | `str` | `location` | No | `None` | City / country location (editable via `/settings`) |
 | `linkedin_url` | `str` | `linkedin_url` | No | `None` | LinkedIn profile URL (editable via `/settings`) |
+| `avatar_url` | `str` | `avatar_file` | No | `None` | Cloudinary `secure_url` for uploaded profile photo (`400x400` face-cropped, max 5 MB) |
 
 ### System Roles & Actor Definitions
 

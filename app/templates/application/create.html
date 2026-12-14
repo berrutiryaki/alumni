@@ -30,6 +30,12 @@
     <section class="band band-light" style="padding-top: 56px;">
         <div class="container">
             <div class="form-shell">
+                {% with messages = get_flashed_messages(with_categories=True) %}
+                    {% for category, message in messages %}
+                    <div class="{% if category == 'error' %}error-banner{% else %}success-banner{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
                 {% if error %}
                 <div class="error-banner">{{ error }}</div>
                 {% endif %}
@@ -57,7 +63,13 @@
                 <div class="readonly-info-card" style="margin-bottom: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 12px;">
-                            <span class="avatar">{{ (current_user.name or 'U')[0] | upper }}</span>
+                            <span class="avatar">
+                                {% if current_user.avatar_url %}
+                                <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}" class="avatar-img">
+                                {% else %}
+                                {{ (current_user.name or 'U')[0] | upper }}
+                                {% endif %}
+                            </span>
                             <div>
                                 <div class="readonly-info-kicker">Applicant</div>
                                 <div class="readonly-info-title" style="margin-top: 2px;">{{ current_user.name }}</div>
@@ -68,11 +80,22 @@
                     </div>
                 </div>
 
-                <form action="/applications" method="POST">
+                <form action="/applications" method="POST" enctype="multipart/form-data">
                     <input type="hidden" name="job_posting_id" value="{{ job.id }}">
 
                     <div class="field">
-                        <label for="resume_url">Resume / CV Link <span class="hint">(optional)</span></label>
+                        <label for="resume_file">Upload Resume / CV (PDF) <span class="hint">(optional, max 5 MB)</span></label>
+                        <input
+                            type="file"
+                            id="resume_file"
+                            name="resume_file"
+                            class="input-pill file-input-pill"
+                            accept=".pdf,application/pdf"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="resume_url">Or Paste Resume / CV Link <span class="hint">(optional)</span></label>
                         <input
                             type="url"
                             id="resume_url"
