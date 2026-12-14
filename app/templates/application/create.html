@@ -95,13 +95,20 @@
                     </div>
 
                     <div class="field">
-                        <label for="resume_url">Or Paste Resume / CV Link <span class="hint">(optional)</span></label>
+                        <label for="resume_url">
+                            Or Paste Resume / CV Link
+                            {% if current_user.resume_url and not (form_data and form_data.get('resume_url')) %}
+                            <span class="hint">(pre-filled from your profile CV — upload a PDF above to override)</span>
+                            {% else %}
+                            <span class="hint">(optional)</span>
+                            {% endif %}
+                        </label>
                         <input
                             type="url"
                             id="resume_url"
                             name="resume_url"
                             class="input-pill"
-                            value="{{ form_data.get('resume_url', '') if form_data else '' }}"
+                            value="{{ (form_data.get('resume_url') if form_data and form_data.get('resume_url') else current_user.resume_url) or '' }}"
                             placeholder="https://linkedin.com/in/... or CV URL"
                         >
                     </div>

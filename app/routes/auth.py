@@ -16,6 +16,8 @@ Routes:
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from app.controllers.user_controller import UserController
+from app.middleware.auth_middleware import get_current_user, login_required
+from app.models.user import User, ALLOWED_SELF_ROLES
 from app.services.mail_service import get_mail_service
 from app.services.oauth_service import (
     fetch_github_identity,
@@ -182,6 +184,9 @@ def github_callback():
     user, created = find_or_create_oauth_user(email=email, name=name)
     session.clear()
     session["user_id"] = user.id
+    if created and (user.role or "").strip().lower() != "admin":
+        session["needs_role_selection"] = True
+        return redirect(url_for("auth.select_role_form"))
     if created:
         flash(f"Welcome, {user.name}! Your account was created via GitHub.", "success")
     else:
@@ -225,8 +230,77 @@ def google_callback():
     user, created = find_or_create_oauth_user(email=email, name=name)
     session.clear()
     session["user_id"] = user.id
+    if created and (user.role or "").strip().lower() != "admin":
+        session["needs_role_selection"] = True
+        return redirect(url_for("auth.select_role_form"))
     if created:
         flash(f"Welcome, {user.name}! Your account was created via Google.", "success")
     else:
         flash(f"Signed in as {user.name} via Google.", "success")
+    return redirect(url_for("index"))
+
+
+# ------------------------------------------------------------------
+# First-Time OAuth Role Selection (/select-role)
+# ------------------------------------------------------------------
+
+
+@auth_bp.route("/select-role", methods=["GET"])
+@login_required
+def select_role_form():
+    """Render the role selection card screen for newly onboarded OAuth users."""
+    user = get_current_user()
+    if user is not None and user.is_admin:
+        session.pop("needs_role_selection", None)
+        return redirect(url_for("index"))
+    return render_template(
+        "select_role.html",
+        allowed_roles=ALLOWED_SELF_ROLES,
+        error=None,
+    )
+
+
+@auth_bp.route("/select-role", methods=["POST"])
+@login_required
+def select_role_submit():
+    """Validate and apply the user's chosen role from ALLOWED_SELF_ROLES."""
+    user = get_current_user()
+    if user is None:
+        return redirect(url_for("auth.login_form"))
+    if user.is_admin:
+        session.pop("needs_role_selection", None)
+        return redirect(url_for("index"))
+
+    selected_role = (request.form.get("role") or "").strip().lower()
+    if selected_role not in ALLOWED_SELF_ROLES:
+        return (
+            render_template(
+                "select_role.html",
+                allowed_roles=ALLOWED_SELF_ROLES,
+                error="Please select a valid role (Student, Alumni, or Academician).",
+            ),
+            400,
+        )
+
+    update_payload = {"role": selected_role, "status": selected_role}
+    grad_raw = (request.form.get("graduation_year") or "").strip()
+    if selected_role == "alumni" and grad_raw:
+        try:
+            grad_year = int(grad_raw)
+            if grad_year < 1900 or grad_year > 2100:
+                raise ValueError()
+            update_payload["graduation_year"] = grad_year
+        except ValueError:
+            return (
+                render_template(
+                    "select_role.html",
+                    allowed_roles=ALLOWED_SELF_ROLES,
+                    error="Graduation year must be a valid 4-digit year between 1900 and 2100.",
+                ),
+                400,
+            )
+
+    User.partial_update(user.id, update_payload)
+    session.pop("needs_role_selection", None)
+    flash(f"Welcome, {user.name}! Your account role is set to {selected_role.capitalize()}.", "success")
     return redirect(url_for("index"))

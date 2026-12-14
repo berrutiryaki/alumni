@@ -8,11 +8,11 @@ Delegates all data operations to the SQLAlchemy User model.
 import os
 from werkzeug.security import generate_password_hash
 from app.database import db
-from app.models.user import User, VALID_ROLES
+from app.models.user import User, VALID_ROLES, ALLOWED_SELF_ROLES
 from app.models.application import Application
 from app.models.announcement import Announcement
 
-PUBLIC_REGISTRATION_ROLES = ("student", "alumni", "academician")
+PUBLIC_REGISTRATION_ROLES = ALLOWED_SELF_ROLES
 
 
 class UserController:
@@ -267,8 +267,9 @@ class UserController:
     @staticmethod
     def update_profile_settings(user_id: int, data: dict) -> dict:
         """
-        Update personal & career fields for the authenticated user.
-        Role is strictly read-only and cannot be modified here.
+        Update personal, career, and (for non-admin users) self-selectable role fields.
+        - Admin accounts cannot change their own role here (protects against accidental lockout).
+        - Non-admin accounts may only switch to a role in ALLOWED_SELF_ROLES (never 'admin').
         """
         user = User.get_by_id(user_id)
         if user is None:
@@ -278,6 +279,23 @@ class UserController:
         if not name:
             return {"success": False, "error": "Full Name cannot be empty."}
 
+        current_role = (user.role or "student").strip().lower()
+        requested_role = (data.get("role") or "").strip().lower()
+        target_role = current_role
+
+        if requested_role and requested_role != current_role:
+            if current_role == "admin":
+                return {
+                    "success": False,
+                    "error": "Administrator accounts cannot change their own role from Settings.",
+                }
+            if requested_role not in ALLOWED_SELF_ROLES:
+                return {
+                    "success": False,
+                    "error": "Invalid role selection. Allowed roles are Student, Alumni, or Academician.",
+                }
+            target_role = requested_role
+
         department = (data.get("department") or "").strip() or None
         company = (data.get("company") or "").strip() or None
         job_title = (data.get("job_title") or "").strip() or None
@@ -286,7 +304,7 @@ class UserController:
         grad_raw = (str(data.get("graduation_year") or "")).strip()
 
         graduation_year = None
-        if (user.role or "").strip().lower() == "alumni" and grad_raw:
+        if target_role == "alumni" and grad_raw:
             try:
                 graduation_year = int(grad_raw)
                 if graduation_year < 1900 or graduation_year > 2100:
@@ -303,8 +321,13 @@ class UserController:
             "location": location,
             "linkedin_url": linkedin_url,
         }
+        if target_role != current_role:
+            update_payload["role"] = target_role
+            update_payload["status"] = target_role
         if data.get("avatar_url"):
             update_payload["avatar_url"] = data["avatar_url"]
+        if data.get("resume_url"):
+            update_payload["resume_url"] = data["resume_url"]
 
         try:
             User.partial_update(user_id, update_payload)

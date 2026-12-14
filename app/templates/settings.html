@@ -67,7 +67,13 @@
                         <div>
                             <div class="settings-card-kicker">Profile &amp; Career</div>
                             <h2 class="settings-card-title">Profile &amp; Career Information</h2>
-                            <p class="settings-card-sub">Update your personal and career details. Your account role can only be changed by an administrator.</p>
+                            <p class="settings-card-sub">
+                                {% if u_role == 'admin' %}
+                                    Update your personal and career details. Administrator roles are protected from accidental self-change.
+                                {% else %}
+                                    Update your personal details, account role, and career information.
+                                {% endif %}
+                            </p>
                         </div>
                         <span class="badge">{{ u_role | capitalize }}</span>
                     </div>
@@ -95,6 +101,22 @@
                             </div>
                         </div>
 
+                        <div class="field" style="padding: 14px 16px; background: var(--color-pure-white); border: 1px solid var(--color-soft-mist); border-radius: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                                <label for="resume_file" style="margin-bottom: 0;">Profile Resume / CV (PDF) <span class="hint">(optional &middot; max 5 MB, auto-fills job applications)</span></label>
+                                {% if current_user.resume_url %}
+                                <a href="{{ current_user.resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View saved CV</a>
+                                {% endif %}
+                            </div>
+                            <input
+                                type="file"
+                                id="resume_file"
+                                name="resume_file"
+                                class="input-pill file-input-pill"
+                                accept=".pdf,application/pdf"
+                            >
+                        </div>
+
                         <div class="form-grid-2">
                             <div class="field">
                                 <label for="name">Full Name <span class="req">*</span></label>
@@ -102,8 +124,17 @@
                             </div>
 
                             <div class="field">
-                                <label for="role_display">Role</label>
-                                <input type="text" id="role_display" class="input-pill input-readonly" value="{{ u_role | capitalize }}" readonly disabled aria-readonly="true">
+                                {% if u_role == 'admin' %}
+                                <label for="role_display">Role <span class="hint">(protected)</span></label>
+                                <input type="text" id="role_display" class="input-pill input-readonly" value="Admin" readonly disabled aria-readonly="true">
+                                {% else %}
+                                <label for="role">Role</label>
+                                <select id="role" name="role" class="select-pill" onchange="handleSettingsRoleChange()">
+                                    <option value="student" {% if u_role == 'student' %}selected{% endif %}>Student</option>
+                                    <option value="alumni" {% if u_role == 'alumni' %}selected{% endif %}>Alumni</option>
+                                    <option value="academician" {% if u_role == 'academician' %}selected{% endif %}>Academician</option>
+                                </select>
+                                {% endif %}
                             </div>
                         </div>
 
@@ -229,5 +260,20 @@
     </section>
 
     {% include 'partials/footer.html' %}
+
+    <script>
+        function handleSettingsRoleChange() {
+            const roleSel = document.getElementById('role');
+            const gradInput = document.getElementById('graduation_year');
+            if (!roleSel || !gradInput) return;
+            const isAlumni = roleSel.value === 'alumni';
+            gradInput.disabled = !isAlumni;
+            gradInput.readOnly = !isAlumni;
+            gradInput.classList.toggle('input-readonly', !isAlumni);
+            if (!isAlumni) {
+                gradInput.value = '';
+            }
+        }
+    </script>
 </body>
 </html>

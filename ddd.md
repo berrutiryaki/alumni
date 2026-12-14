@@ -149,6 +149,7 @@ erDiagram
 | `location` | `str` | `location` | No | `None` | City / country location (editable via `/settings`) |
 | `linkedin_url` | `str` | `linkedin_url` | No | `None` | LinkedIn profile URL (editable via `/settings`) |
 | `avatar_url` | `str` | `avatar_file` | No | `None` | Cloudinary `secure_url` for uploaded profile photo (`400x400` face-cropped, max 5 MB) |
+| `resume_url` | `str` | `resume_file` | No | `None` | Cloudinary `secure_url` for user's default profile PDF CV (max 5 MB; auto-fills `/applications/new`) |
 
 ### System Roles & Actor Definitions
 
@@ -226,9 +227,10 @@ flowchart TD
 | GitHub OAuth login | `GET` | `/auth/github` | `oauth.github.authorize_redirect` | Redirects to GitHub consent screen (Authlib) |
 | GitHub OAuth callback | `GET` | `/auth/github/callback` | `find_or_create_oauth_user(email, name)` | Logs in existing user or creates `student` user, sets `session['user_id']`, redirects to `/` |
 | Google OAuth login | `GET` | `/auth/google` | `oauth.google.authorize_redirect` | Redirects to Google consent screen (Authlib) |
-| Google OAuth callback | `GET` | `/auth/google/callback` | `find_or_create_oauth_user(email, name)` | Logs in existing user or creates `student` user, sets `session['user_id']`, redirects to `/` |
+| Google OAuth callback | `GET` | `/auth/google/callback` | `find_or_create_oauth_user(email, name)` | Logs in existing user or creates user; non-admin new OAuth users redirect to `/select-role` |
+| Select initial OAuth role | `GET, POST` | `/select-role` | `User.partial_update` | `select_role.html` *(strictly validates `ALLOWED_SELF_ROLES`; clears `needs_role_selection`)* |
 | View account settings | `GET` | `/settings` | — | `settings.html` *(authenticated only; guest → `/login`)* |
-| Update profile / security | `POST` | `/settings` | `UserController.update_profile_settings` / `update_security_settings` | Updates profile/career or email/password (`role` read-only), flashes result, redirects to `/settings` |
+| Update profile / role / security | `POST` | `/settings` | `UserController.update_profile_settings` / `update_security_settings` | Non-admin users can change role within `ALLOWED_SELF_ROLES` (never `admin`); admin role is protected |
 | Delete own account | `POST` | `/settings/delete` | `UserController.delete_own_account(id)` | Deletes user & applications, calls `session.clear()`, redirects to `/` |
 | List all users | `GET` | `/users/` | `UserController.index()` | `user/index.html` |
 | View user profile | `GET` | `/users/<id>` | `UserController.show(id)` | `user/show.html` |

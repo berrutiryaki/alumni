@@ -96,6 +96,16 @@
                             {% endif %}
                         </div>
                     </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--color-lichen-sage);">Resume / CV</div>
+                        <div style="font-weight: 600; font-size: 16px; margin-top: 4px;">
+                            {% if user.resume_url %}
+                                <a href="{{ user.resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sprout btn-sm">View CV (PDF)</a>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

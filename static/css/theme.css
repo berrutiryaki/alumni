@@ -764,6 +764,55 @@ h1, h2, h3, h4, p { margin: 0; }
     background: var(--color-sprout-wash);
     border-color: var(--color-deep-verdant);
 }
+
+/* ---------- Role Selection Cards (/select-role) ---------- */
+.role-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+.role-choice-card {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+.role-choice-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.role-choice-body {
+    height: 100%;
+    padding: 22px 20px;
+    border-radius: 20px;
+    border: 2px solid var(--color-soft-mist);
+    background: var(--color-pure-white);
+    transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.role-choice-body h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-onyx-olive);
+    margin-top: 14px;
+}
+.role-choice-body p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--color-lichen-sage);
+    margin-top: 8px;
+}
+.role-choice-card:hover .role-choice-body {
+    border-color: var(--color-onyx-olive);
+    transform: translateY(-2px);
+}
+.role-choice-card input[type="radio"]:checked + .role-choice-body {
+    border-color: var(--color-deep-verdant);
+    background: var(--color-sprout-wash);
+    box-shadow: 0 6px 20px rgba(200, 90, 120, 0.14);
+}
+@media (max-width: 768px) {
+    .role-card-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 540px) {
     .oauth-stack { grid-template-columns: 1fr; }
 }

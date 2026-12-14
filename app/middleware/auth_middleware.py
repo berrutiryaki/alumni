@@ -201,7 +201,7 @@ def _check_central_rbac(path: str, method: str, role: str):
 
     # 5. Authenticated self-service & read-only views allowed for all logged-in roles
     parts = [p for p in clean_path.split("/") if p]
-    if clean_path in ("/settings", "/settings/delete"):
+    if clean_path in ("/settings", "/settings/delete", "/select-role"):
         return None
     if method == "GET" and clean_path in ("/users", "/applications"):
         return None
@@ -259,6 +259,11 @@ def init_auth_middleware(app: Flask) -> None:
             if g.current_user is not None
             else "guest"
         )
+        # Force first-time non-admin OAuth users to choose their role before navigating elsewhere
+        if g.current_user is not None and session.get("needs_role_selection"):
+            clean_path = request.path.rstrip("/") or "/"
+            if clean_path not in ("/select-role", "/logout") and not request.path.startswith("/static/"):
+                return redirect(url_for("auth.select_role_form"))
         return _check_central_rbac(request.path, request.method, g.current_role)
 
     @app.after_request

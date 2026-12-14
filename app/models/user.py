@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.database import db
 
 VALID_ROLES = ("student", "alumni", "academician", "admin")
+ALLOWED_SELF_ROLES = ("student", "alumni", "academician")
 
 
 class User(db.Model):
@@ -25,6 +26,7 @@ class User(db.Model):
     location = db.Column(db.String(120), nullable=True)
     linkedin_url = db.Column(db.String(255), nullable=True)
     avatar_url = db.Column(db.String(500), nullable=True)
+    resume_url = db.Column(db.String(500), nullable=True)
 
     # ------------------------------------------------------------------
     # Relationships
@@ -37,7 +39,7 @@ class User(db.Model):
                  password: str = None, password_hash: str = None,
                  company: str = None, job_title: str = None,
                  location: str = None, linkedin_url: str = None,
-                 avatar_url: str = None):
+                 avatar_url: str = None, resume_url: str = None):
         resolved_role = (role or status or "student").strip().lower()
         if resolved_role not in VALID_ROLES:
             resolved_role = "student"
@@ -53,6 +55,7 @@ class User(db.Model):
         self.location = location
         self.linkedin_url = linkedin_url
         self.avatar_url = avatar_url
+        self.resume_url = resume_url
 
         if password:
             self.set_password(password)
@@ -102,6 +105,7 @@ class User(db.Model):
             "location": self.location,
             "linkedin_url": self.linkedin_url,
             "avatar_url": self.avatar_url,
+            "resume_url": self.resume_url,
         }
 
     # ------------------------------------------------------------------
@@ -191,6 +195,8 @@ class User(db.Model):
             user.linkedin_url = data["linkedin_url"]
         if "avatar_url" in data:
             user.avatar_url = data["avatar_url"]
+        if "resume_url" in data:
+            user.resume_url = data["resume_url"]
         if data.get("password"):
             user.set_password(data["password"])
         try:

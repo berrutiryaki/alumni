@@ -126,7 +126,9 @@
                             <td>
                                 <div class="row-actions" style="justify-content: flex-end;">
                                     <a href="/users/{{ user.id }}" class="btn btn-outline btn-sm">Profile</a>
-                                    {% if active_role == 'admin' or (current_user and current_user.id == user.id) %}
+                                    {% if current_user and current_user.id == user.id %}
+                                    <a href="/settings" class="btn btn-outline btn-sm">Edit</a>
+                                    {% elif active_role == 'admin' %}
                                     <a href="/users/{{ user.id }}/edit" class="btn btn-outline btn-sm">Edit</a>
                                     {% endif %}
                                     {% if active_role == 'admin' %}

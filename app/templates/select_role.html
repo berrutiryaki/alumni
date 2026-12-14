@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Role — Alumni Platform</title>
+    {% include 'partials/head.html' %}
+</head>
+<body>
+    {% set active = 'home' %}
+    {% include 'partials/nav.html' %}
+
+    <section class="band-dark page-hero" style="padding-bottom: 44px;">
+        <div class="orb orb-a"></div>
+        <div class="container">
+            <p class="eyebrow">One last step</p>
+            <h1 class="display-md" style="margin-top: 10px;">
+                Choose your <span class="accent">role</span>.
+            </h1>
+            <p class="lead" style="margin-top: 12px; max-width: 600px;">
+                Welcome, <b>{{ current_user.name }}</b>! Select how you want to participate in the Alumni Platform. You can update this anytime in Settings.
+            </p>
+        </div>
+    </section>
+
+    <section class="band band-light" style="padding-top: 56px;">
+        <div class="container">
+            <div class="form-shell" style="max-width: 780px;">
+                {% with messages = get_flashed_messages(with_categories=True) %}
+                    {% for category, message in messages %}
+                    <div class="{% if category == 'error' %}error-banner{% else %}success-banner{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
+                {% if error %}
+                <div class="error-banner">{{ error }}</div>
+                {% endif %}
+
+                <form action="/select-role" method="POST">
+                    <div class="role-card-grid">
+                        <label class="role-choice-card" for="role_student">
+                            <input type="radio" id="role_student" name="role" value="student" onchange="toggleSelectRoleGradYear()" required>
+                            <div class="role-choice-body">
+                                <span class="badge badge-neutral">Student</span>
+                                <h3>Student</h3>
+                                <p>Browse open roles, apply to jobs &amp; internships, and track your application progress.</p>
+                            </div>
+                        </label>
+
+                        <label class="role-choice-card" for="role_alumni">
+                            <input type="radio" id="role_alumni" name="role" value="alumni" onchange="toggleSelectRoleGradYear()" required checked>
+                            <div class="role-choice-body">
+                                <span class="badge">Alumni</span>
+                                <h3>Alumni</h3>
+                                <p>Apply to opportunities, publish job postings for your company, and share community news.</p>
+                            </div>
+                        </label>
+
+                        <label class="role-choice-card" for="role_academician">
+                            <input type="radio" id="role_academician" name="role" value="academician" onchange="toggleSelectRoleGradYear()" required>
+                            <div class="role-choice-body">
+                                <span class="badge badge-status-reviewed">Academician</span>
+                                <h3>Academician</h3>
+                                <p>Publish academic &amp; scholarship announcements and post research or assistantship positions.</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="field" id="selectGradYearGroup" style="margin-top: 22px;">
+                        <label for="graduation_year">Graduation Year <span class="hint">(optional, for alumni)</span></label>
+                        <input
+                            type="number"
+                            id="graduation_year"
+                            name="graduation_year"
+                            class="input-pill"
+                            min="1900"
+                            max="2100"
+                            placeholder="e.g. 2024"
+                        >
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-sprout btn-lg">Continue to platform</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    {% include 'partials/footer.html' %}
+
+    <script>
+        function toggleSelectRoleGradYear() {
+            const alumniChecked = document.getElementById('role_alumni').checked;
+            const group = document.getElementById('selectGradYearGroup');
+            const input = document.getElementById('graduation_year');
+            if (alumniChecked) {
+                group.style.display = 'block';
+            } else {
+                group.style.display = 'none';
+                input.value = '';
+            }
+        }
+        toggleSelectRoleGradYear();
+    </script>
+</body>
+</html>

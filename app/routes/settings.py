@@ -10,7 +10,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from app.controllers.user_controller import UserController
 from app.middleware.auth_middleware import get_current_user, login_required
 from app.models.user import User
-from app.services.cloudinary_service import upload_avatar_image
+from app.services.cloudinary_service import upload_avatar_image, upload_resume_pdf
 from app.services.mail_service import get_mail_service
 
 settings_bp = Blueprint("settings", __name__)
@@ -41,6 +41,15 @@ def settings_update():
                 flash(upload_res["error"], "error")
                 return redirect(url_for("settings.settings_page"))
             data["avatar_url"] = upload_res["url"]
+
+        resume_file = request.files.get("resume_file")
+        if resume_file and resume_file.filename:
+            cv_res = upload_resume_pdf(resume_file)
+            if not cv_res["success"]:
+                flash(cv_res["error"], "error")
+                return redirect(url_for("settings.settings_page"))
+            data["resume_url"] = cv_res["url"]
+
         result = UserController.update_profile_settings(user.id, data)
 
     if result["success"]:
