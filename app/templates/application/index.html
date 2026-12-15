@@ -9,6 +9,7 @@
 <body>
     {% set active = 'applications' %}
     {% include 'partials/nav.html' %}
+    {% from 'partials/company_logo.html' import company_logo %}
 
     {% set active_role = (current_user.role or current_user.status) | lower if current_user else 'guest' %}
     {% set can_submit_app = active_role in ['student', 'alumni', 'admin'] %}
@@ -133,8 +134,9 @@
                                 {{ a.job_title or ('Job #' ~ a.job_posting_id) }}
                             </div>
                             {% if a.company %}
-                            <div style="font-size: 13px; color: var(--color-deep-verdant); font-weight: 500; margin-top: 2px;">
-                                {{ a.company }}
+                            <div class="company-inline" style="font-size: 13px; color: var(--color-deep-verdant); font-weight: 500; margin-top: 6px;">
+                                {{ company_logo(a.company, 'sm') }}
+                                <span>{{ a.company }}</span>
                             </div>
                             {% endif %}
                         </div>

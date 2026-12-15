@@ -9,6 +9,7 @@
 <body>
     {% set active = 'users' %}
     {% include 'partials/nav.html' %}
+    {% from 'partials/company_logo.html' import company_logo %}
 
     {% set active_role = (current_user.role or current_user.status) | lower if current_user else 'guest' %}
     {% set alumni_count = users | selectattr('role', 'equalto', 'alumni') | list | length %}
@@ -83,7 +84,7 @@
                     <tbody>
                         {% for user in users %}
                         {% set u_role = user.role or user.status %}
-                        <tr class="user-row" data-status="{{ u_role }}" data-search="{{ (user.name ~ ' ' ~ user.email ~ ' ' ~ u_role ~ ' ' ~ (user.department or '')) | lower }}">
+                        <tr class="user-row" data-status="{{ u_role }}" data-search="{{ (user.name ~ ' ' ~ user.email ~ ' ' ~ u_role ~ ' ' ~ (user.department or '') ~ ' ' ~ (user.company or '')) | lower }}">
                             <td>
                                 <div class="user-cell">
                                     <span class="avatar">
@@ -95,7 +96,14 @@
                                     </span>
                                     <div>
                                         <div class="user-name">{{ user.name }}</div>
+                                        {% if user.company %}
+                                        <div class="user-id company-inline" style="margin-top: 4px;">
+                                            {{ company_logo(user.company, 'sm') }}
+                                            <span>{{ user.company }}</span>
+                                        </div>
+                                        {% else %}
                                         <div class="user-id">ID #{{ user.id }}</div>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </td>

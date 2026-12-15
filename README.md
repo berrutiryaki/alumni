@@ -187,6 +187,7 @@ Client (Browser / API)
 | **Mail** | **Mailtrap** (`app/providers/mailtrap_provider.py` + `app/services/mail_service.py`) | Outbound transactional email delivery via [Mailtrap API](https://docs.mailtrap.io/api-docs) (`sandbox` and `live` modes) for registration welcomes, password resets, job application receipts, status updates, and security alerts. | Live |
 | **OAuth 2.0** | **GitHub & Google** (`app/services/oauth_service.py` via `Authlib`) | Social sign-in and auto-registration (`admin` if email is in `ADMIN_EMAILS`, else `alumni`) via `/auth/github/callback` and `/auth/google/callback`. | Live |
 | **Media Storage** | **Cloudinary** (`app/services/cloudinary_service.py`) | PDF CV uploads (`alumni/resumes`, max 5 MB) on `/applications/new` and face-cropped `400x400` profile avatar uploads (`alumni/avatars`, max 5 MB) on `/settings`. | Live |
+| **Company Logos** | **Logo.dev CDN** (`app/services/logo_service.py`) | Automatic company logo URLs (`company_logo_url`) on job postings, homepage cards, and user profiles via `LOGO_DEV_PUBLISHABLE_KEY` with monogram fallback. | Live |
 
 **OAuth & Admin Whitelist Setup (`.env`):**
 ```env

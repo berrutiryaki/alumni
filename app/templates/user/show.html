@@ -9,6 +9,7 @@
 <body>
     {% set active = 'users' %}
     {% include 'partials/nav.html' %}
+    {% from 'partials/company_logo.html' import company_logo %}
 
     {% set u_role = user.role or user.status %}
 
@@ -76,7 +77,16 @@
                     </div>
                     <div>
                         <div style="font-size: 12px; color: var(--color-lichen-sage);">Company</div>
-                        <div style="font-weight: 600; font-size: 16px; margin-top: 4px;">{{ user.company or '—' }}</div>
+                        <div style="font-weight: 600; font-size: 16px; margin-top: 4px;">
+                            {% if user.company %}
+                            <span class="company-inline">
+                                {{ company_logo(user.company, 'sm') }}
+                                <span>{{ user.company }}</span>
+                            </span>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </div>
                     </div>
                     <div>
                         <div style="font-size: 12px; color: var(--color-lichen-sage);">Job Title</div>

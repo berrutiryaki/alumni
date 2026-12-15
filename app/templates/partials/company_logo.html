@@ -1,0 +1,20 @@
+{% macro company_logo(company_name, size='md') %}
+{% set _cname = (company_name or '') | trim %}
+{% if _cname %}
+{% set _logo_url = company_logo_url(_cname) %}
+{% set _size_cls = 'company-logo-sm' if size == 'sm' else '' %}
+{% if _logo_url %}
+<span class="company-logo-box {{ _size_cls }}" title="{{ _cname }}">
+    <img
+        src="{{ _logo_url }}"
+        alt="{{ _cname }} logo"
+        class="company-logo-img"
+        loading="lazy"
+        onerror="this.parentElement.style.display='none'; if (this.parentElement.nextElementSibling) { this.parentElement.nextElementSibling.style.display='inline-flex'; }"
+    >
+</span><span class="company-monogram {{ _size_cls }}" style="display: none;" aria-hidden="true">{{ _cname[0] | upper }}</span>
+{% else %}
+<span class="company-monogram {{ _size_cls }}" title="{{ _cname }}">{{ _cname[0] | upper }}</span>
+{% endif %}
+{% endif %}
+{% endmacro %}

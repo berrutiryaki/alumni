@@ -9,6 +9,7 @@ from app.middleware.logger import init_logger
 from app.middleware.not_found_guardian import init_not_found_guardian
 from app.middleware.server_error_guardian import init_server_error_guardian
 from app.middleware.auth_middleware import init_auth_middleware
+from app.services.logo_service import company_logo_url
 from app.services.oauth_service import init_oauth
 from app.models.user import User
 from app.models.announcement import Announcement
@@ -99,6 +100,14 @@ init_auth_middleware(app)
 
 # 5xx guardian middleware (returns server errors with a reason)
 init_server_error_guardian(app)
+
+
+app.jinja_env.globals["company_logo_url"] = company_logo_url
+
+
+@app.context_processor
+def _inject_logo_helpers():
+    return {"company_logo_url": company_logo_url}
 
 # ------------------------------------------------------------------
 # Swagger / OpenAPI

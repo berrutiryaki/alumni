@@ -9,6 +9,7 @@
 <body>
     {% set active = 'applications' %}
     {% include 'partials/nav.html' %}
+    {% from 'partials/company_logo.html' import company_logo %}
 
     {% set u_role = (current_user.role or current_user.status or 'student') | lower %}
 
@@ -43,11 +44,14 @@
                 <!-- Fixed Selected Job Position Summary (Read-Only) -->
                 <div class="readonly-info-card">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-                        <div>
-                            <div class="readonly-info-kicker">Target Job Position</div>
-                            <div class="readonly-info-title">{{ job.title }}</div>
-                            <div class="readonly-info-sub">
-                                {{ job.company }}{% if job.city %} &middot; {{ job.city }}{% endif %}
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            {{ company_logo(job.company, 'md') }}
+                            <div>
+                                <div class="readonly-info-kicker">Target Job Position</div>
+                                <div class="readonly-info-title">{{ job.title }}</div>
+                                <div class="readonly-info-sub">
+                                    {{ job.company }}{% if job.city %} &middot; {{ job.city }}{% endif %}
+                                </div>
                             </div>
                         </div>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">

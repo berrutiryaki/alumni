@@ -9,6 +9,7 @@
 <body>
     {% set active = 'jobs' %}
     {% include 'partials/nav.html' %}
+    {% from 'partials/company_logo.html' import company_logo %}
 
     {% set active_role = (current_user.role or current_user.status) | lower if current_user else 'guest' %}
     {% set can_manage_jobs = active_role in ['alumni', 'academician', 'admin'] %}
@@ -91,7 +92,7 @@
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <span class="avatar">{{ (jp.company or 'J')[0] | upper }}</span>
+                                {{ company_logo(jp.company, 'md') }}
                                 <div>
                                     <div style="font-weight: 600; font-size: 14px; color: var(--color-deep-verdant);">{{ jp.company }}</div>
                                     <div style="font-size: 12px; color: var(--color-lichen-sage);">Role #{{ jp.id }}</div>

@@ -9,6 +9,7 @@
 <body>
     {% set active = 'home' %}
     {% include 'partials/nav.html' %}
+    {% from 'partials/company_logo.html' import company_logo %}
     {% set active_role = (current_user.role or current_user.status) | lower if current_user else 'guest' %}
     {% set can_manage_jobs = active_role in ['alumni', 'academician', 'admin'] %}
     {% set can_manage_announcements = active_role in ['alumni', 'academician', 'admin'] %}
@@ -60,7 +61,10 @@
                         <span style="font-size:12px; color:var(--color-lichen-sage);">Latest opening</span>
                     </div>
                     <div class="mock-title">{{ jp.title }}</div>
-                    <div class="mock-sub">{{ jp.company }}</div>
+                    <div class="mock-sub company-inline" style="margin-top: 6px;">
+                        {{ company_logo(jp.company, 'sm') }}
+                        <span>{{ jp.company }}</span>
+                    </div>
                     <div class="mock-meta">
                         {% if jp.city %}<span class="badge badge-neutral">{{ jp.city }}</span>{% endif %}
                         {% if jp.salary_range %}<span class="badge badge-neutral">{{ jp.salary_range }}</span>{% endif %}
@@ -161,12 +165,15 @@
             <div class="job-list">
                 {% for jp in recent_jobs %}
                 <div class="card-dark job-row">
-                    <div>
-                        <div class="job-row-title">{{ jp.title }}</div>
-                        <div class="job-row-sub"><span class="co">{{ jp.company }}</span>{% if jp.city %} &middot; {{ jp.city }}{% endif %}</div>
-                        <div class="job-row-tags">
-                            <span class="badge">{{ jp.employment_type }}</span>
-                            {% if jp.salary_range %}<span class="badge badge-dark">{{ jp.salary_range }}</span>{% endif %}
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        {{ company_logo(jp.company, 'md') }}
+                        <div>
+                            <div class="job-row-title">{{ jp.title }}</div>
+                            <div class="job-row-sub"><span class="co">{{ jp.company }}</span>{% if jp.city %} &middot; {{ jp.city }}{% endif %}</div>
+                            <div class="job-row-tags">
+                                <span class="badge">{{ jp.employment_type }}</span>
+                                {% if jp.salary_range %}<span class="badge badge-dark">{{ jp.salary_range }}</span>{% endif %}
+                            </div>
                         </div>
                     </div>
                     {% if can_apply_jobs %}
